@@ -2,12 +2,17 @@ import React, { useState } from 'react';
 import { useApp } from '../store/AppContext';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
+import { Modal } from '../components/ui/Modal';
+import { ExamForm } from '../components/forms/ExamForm';
+import { Exam } from '../types';
 import { format, isTomorrow, isToday, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 
 export const Exams: React.FC = () => {
   const { exams, courses } = useApp();
   const [filter, setFilter] = useState<'Futuri' | 'Completati' | 'Annullati'>('Futuri');
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingExam, setEditingExam] = useState<Exam | null>(null);
 
   const getCourseName = (id: string) => courses.find(c => c.id === id)?.name || 'Corso Sconosciuto';
 
@@ -80,14 +85,24 @@ export const Exams: React.FC = () => {
                 <h3 className="font-display text-body-md font-bold text-on-surface">{exam.title}</h3>
                 <p className="text-body-sm text-on-surface-variant">{getCourseName(exam.courseId)}</p>
               </div>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setEditingExam(exam)} className="text-on-surface-variant"><span className="material-symbols-outlined">edit</span></button>
+              </div>
             </div>
           ))}
           {filteredExams.length === 0 && <div className="text-center py-10 text-on-surface-variant">Nessun esame in questa categoria.</div>}
         </div>
       </section>
-      <button className="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-40">
+      <button onClick={() => setIsAddOpen(true)} className="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-40">
         <span className="material-symbols-outlined text-[32px]">add</span>
       </button>
+
+      <Modal open={isAddOpen} onClose={() => setIsAddOpen(false)}>
+        <ExamForm onClose={() => setIsAddOpen(false)} />
+      </Modal>
+      <Modal open={!!editingExam} onClose={() => setEditingExam(null)}>
+        {editingExam && <ExamForm initial={editingExam} onClose={() => setEditingExam(null)} />}
+      </Modal>
     </motion.div>
   );
 };

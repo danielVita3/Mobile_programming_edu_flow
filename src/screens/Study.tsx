@@ -1,14 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { PomodoroTimer } from '../components/features/PomodoroTimer';
 import { useApp } from '../store/AppContext';
 import { format, parseISO } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { cn } from '../lib/utils';
+import { Modal } from '../components/ui/Modal';
+import { TaskForm } from '../components/forms/TaskForm';
 
 export const Study: React.FC = () => {
   const { tasks, courses } = useApp();
   const getCourseName = (id: string) => courses.find(c => c.id === id)?.name || 'Generale';
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<any | null>(null);
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-8">
@@ -49,16 +53,23 @@ export const Study: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <button className="text-on-surface-variant"><span className="material-symbols-outlined">edit</span></button>
+              <button onClick={() => setEditingTask(task)} className="text-on-surface-variant"><span className="material-symbols-outlined">edit</span></button>
             </div>
           ))}
           {tasks.length === 0 && <div className="text-center py-10 text-on-surface-variant italic">Nessuna attività pianificata.</div>}
         </div>
       </section>
 
-      <button className="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-40">
+      <button onClick={() => setIsAddOpen(true)} className="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-40">
         <span className="material-symbols-outlined text-[32px]">add</span>
       </button>
+
+      <Modal open={isAddOpen} onClose={() => setIsAddOpen(false)}>
+        <TaskForm onClose={() => setIsAddOpen(false)} />
+      </Modal>
+      <Modal open={!!editingTask} onClose={() => setEditingTask(null)}>
+        {editingTask && <TaskForm initial={editingTask} onClose={() => setEditingTask(null)} />}
+      </Modal>
     </motion.div>
   );
 };

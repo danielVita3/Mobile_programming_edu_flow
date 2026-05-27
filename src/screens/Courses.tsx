@@ -2,11 +2,16 @@ import React, { useState } from 'react';
 import { useApp } from '../store/AppContext';
 import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
+import { Modal } from '../components/ui/Modal';
+import { CourseForm } from '../components/forms/CourseForm';
+import { Course } from '../types';
 
 export const Courses: React.FC = () => {
   const { courses } = useApp();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
   const filteredCourses = courses.filter(c => {
     const matchesSearch = c.name.toLowerCase().includes(search.toLowerCase()) || 
@@ -64,7 +69,10 @@ export const Courses: React.FC = () => {
               )}>
                 {course.status.replace('-', ' ')}
               </span>
-              <button className="text-on-surface-variant"><span className="material-symbols-outlined">more_vert</span></button>
+              <div className="flex items-center gap-2">
+                <button onClick={() => setEditingCourse(course)} className="text-on-surface-variant"><span className="material-symbols-outlined">edit</span></button>
+                <button className="text-on-surface-variant"><span className="material-symbols-outlined">more_vert</span></button>
+              </div>
             </div>
             
             <h3 className="font-display text-title-sm font-bold text-on-surface">{course.name}</h3>
@@ -88,9 +96,17 @@ export const Courses: React.FC = () => {
         ))}
       </div>
 
-      <button className="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-40">
+      <button onClick={() => setIsAddOpen(true)} className="fixed bottom-28 right-6 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg flex items-center justify-center active:scale-90 transition-transform z-40">
         <span className="material-symbols-outlined text-[32px]">add</span>
       </button>
+
+      <Modal open={isAddOpen} onClose={() => setIsAddOpen(false)}>
+        <CourseForm onClose={() => setIsAddOpen(false)} />
+      </Modal>
+
+      <Modal open={!!editingCourse} onClose={() => setEditingCourse(null)}>
+        {editingCourse && <CourseForm initial={editingCourse} onClose={() => setEditingCourse(null)} />}
+      </Modal>
     </motion.div>
   );
 };
